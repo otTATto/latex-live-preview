@@ -24,5 +24,15 @@
       "matchDepNames": ["node"],
       "enabled": false
     }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "CI で入れる gh-actions-lock のバージョンを更新する",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": ["gh extension install github/gh-actions-lock --pin (?<currentValue>\\S+)"],
+      "depNameTemplate": "github/gh-actions-lock",
+      "datasourceTemplate": "github-releases"
+    }
   ]
 }
