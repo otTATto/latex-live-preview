@@ -13,14 +13,32 @@ permissions:
   contents: read
 
 jobs:
+  # ワークフローで使うアクションがすべて actions.lock に載っていて、その通りに動かせるかを確かめる
+  check-actions-lockfile:
+    name: Check Actions Lockfile
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Install gh-actions-lock
+        run: gh extension install github/gh-actions-lock --pin v0.5.1
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Verify
+        run: gh actions-lock --verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+
   check:
     name: Typecheck / Lint / Format
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -40,10 +58,10 @@ jobs:
       - name: Format
         run: npm run format:check
 
+  # パスの区切りやファイル監視の振る舞いが OS で異なるため、Windows でも確かめる
+  # Node は、サポートする最も古い版 (package.json の engines) と、その後の LTS・開発に使う版で確かめる
   test:
     name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
-    # パスの区切りやファイル監視の振る舞いが OS で異なるため、Windows でも確かめる
-    # Node は、サポートする最も古い版 (package.json の engines) と、その後の LTS・開発に使う版で確かめる
     strategy:
       fail-fast: false
       matrix:
@@ -52,9 +70,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -69,15 +87,14 @@ jobs:
 
   build-test:
     name: Build Test
-    # 実際に latexmk でビルドするため、TeX Live を入れてから走らせる
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: otTATto/setup-tex@v1
+      - uses: otTATto/setup-tex@v1.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -90,10 +107,10 @@ jobs:
       - name: Build Test
         run: npm run test:build
 
+  # npm で配るパッケージを実際に入れて、llp コマンドとして動くかを確かめる
+  # TeX Live は Linux でしか入れられないので、ビルドまで確かめるのは Linux だけにする
   package-test:
     name: Package Test (${{ matrix.os }})
-    # npm で配るパッケージを実際に入れて、llp コマンドとして動くかを確かめる
-    # TeX Live は Linux でしか入れられないので、ビルドまで確かめるのは Linux だけにする
     strategy:
       fail-fast: false
       matrix:
@@ -104,12 +121,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
       - if: runner.os == 'Linux'
-        uses: otTATto/setup-tex@v1
+        uses: otTATto/setup-tex@v1.1.1
 
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
           cache: npm
@@ -133,9 +150,9 @@ jobs:
             exit 1
           fi
 
-      # 利用者が使う環境に近づけるため、サポートする最も古い Node で動かす
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@v7.2.0
         with:
+          # 利用者が使う環境に近づけるため、サポートする最も古い Node で動かす
           node-version: 22.13.0
 
       - name: Install Package
