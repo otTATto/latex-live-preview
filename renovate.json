@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended"],
-  "description": "頻度を週 1 にしたいので金曜の午前 0 ～ 8 時のみ作成可能とする",
+  "description": "頻度を週 1 にしたいので金～日曜のみ作成可能とする",
   "timezone": "Asia/Tokyo",
-  "schedule": ["* 0-8 * * 5"],
+  "schedule": ["* * * * 5,6,0"],
   "minimumReleaseAge": "3 days",
   "labels": ["dependencies"],
   "packageRules": [
